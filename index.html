@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>RoastMyResume 🔥 – For Freshers & Beginners</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --surface: #13131a;
+      --card: #1a1a24;
+      --border: #2a2a3a;
+      --accent1: #ff4d6d;
+      --accent2: #ff9a3c;
+      --accent3: #7c3aed;
+      --accent4: #06d6a0;
+      --text: #f0f0f5;
+      --muted: #8888a0;
+      --glow: rgba(255, 77, 109, 0.15);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; overflow-x: hidden; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Noise overlay ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none; z-index: 0; opacity: 0.4;
+    }
+
+    /* ── Background blobs ── */
+    .bg-blobs {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden;
+    }
+    .blob {
+      position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.12;
+    }
+    .blob-1 { width: 600px; height: 600px; background: var(--accent1); top: -200px; left: -200px; }
+    .blob-2 { width: 500px; height: 500px; background: var(--accent3); bottom: -150px; right: -150px; }
+    .blob-3 { width: 300px; height: 300px; background: var(--accent2); top: 40%; left: 50%; }
+
+    /* ── Layout ── */
+    .wrapper { position: relative; z-index: 1; max-width: 900px; margin: 0 auto; padding: 0 16px 60px; width: 100%; }
+
+    /* ── Header ── */
+    header {
+      text-align: center; padding: 48px 12px 32px;
+      position: relative; z-index: 1; width: 100%;
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255,77,109,0.1); border: 1px solid rgba(255,77,109,0.3);
+      border-radius: 50px; padding: 6px 16px; font-size: 0.75rem;
+      color: var(--accent1); letter-spacing: 0.08em; text-transform: uppercase;
+      font-weight: 600; margin-bottom: 24px;
+      animation: fadeDown 0.6s ease both;
+    }
+    header h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(1.9rem, 8vw, 4rem);
+      font-weight: 800; line-height: 1.1;
+      word-break: break-word; overflow-wrap: break-word;
+      max-width: 100%;
+      background: linear-gradient(135deg, #fff 0%, var(--accent1) 50%, var(--accent2) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: fadeDown 0.7s 0.1s ease both;
+    }
+    header p {
+      color: var(--muted); font-size: 1.05rem; margin-top: 14px; max-width: 520px;
+      margin-left: auto; margin-right: auto; line-height: 1.7;
+      animation: fadeDown 0.7s 0.2s ease both;
+    }
+    .emoji-float {
+      font-size: 2.2rem; display: inline-block;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px; padding: 28px 32px;
+      margin-bottom: 24px;
+      animation: fadeUp 0.6s ease both;
+    }
+    .card-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1rem; font-weight: 700;
+      color: var(--muted); text-transform: uppercase;
+      letter-spacing: 0.1em; margin-bottom: 16px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .card-title span { font-size: 1.1rem; }
+
+    /* ── Tabs ── */
+    .tab-group {
+      display: flex; gap: 8px; margin-bottom: 20px;
+      background: var(--surface); padding: 6px;
+      border-radius: 14px; border: 1px solid var(--border);
+    }
+    .tab-btn {
+      flex: 1; padding: 10px 16px; border: none; cursor: pointer;
+      border-radius: 10px; font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem; font-weight: 600; transition: all 0.25s;
+      background: transparent; color: var(--muted);
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--accent1), var(--accent2));
+      color: #fff; box-shadow: 0 4px 20px rgba(255,77,109,0.3);
+    }
+    .tab-btn:hover:not(.active) { color: var(--text); background: var(--border); }
+
+    /* ── Textarea ── */
+    .resume-textarea {
+      width: 100%; min-height: 240px; padding: 18px;
+      background: var(--surface); border: 1.5px solid var(--border);
+      border-radius: 14px; color: var(--text); font-family: 'DM Sans', sans-serif;
+      font-size: 0.92rem; line-height: 1.7; resize: vertical;
+      transition: border-color 0.2s;
+      outline: none;
+    }
+    .resume-textarea:focus { border-color: var(--accent1); }
+    .resume-textarea::placeholder { color: var(--muted); }
+
+    /* ── File upload zone ── */
+    .upload-zone {
+      border: 2px dashed var(--border); border-radius: 14px;
+      padding: 40px 20px; text-align: center; cursor: pointer;
+      transition: all 0.25s; background: var(--surface);
+    }
+    .upload-zone:hover, .upload-zone.drag-over {
+      border-color: var(--accent1);
+      background: rgba(255,77,109,0.05);
+    }
+    .upload-zone .upload-icon { font-size: 2.5rem; margin-bottom: 12px; }
+    .upload-zone p { color: var(--muted); font-size: 0.9rem; }
+    .upload-zone strong { color: var(--accent2); }
+    #file-input { display: none; }
+    #file-name {
+      margin-top: 12px; font-size: 0.85rem; color: var(--accent4);
+      font-weight: 600; display: none;
+    }
+
+    /* ── Analyze Button ── */
+    .analyze-btn {
+      width: 100%; padding: 18px; border: none; cursor: pointer;
+      background: linear-gradient(135deg, var(--accent1) 0%, var(--accent2) 100%);
+      border-radius: 14px; color: #fff;
+      font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 700;
+      letter-spacing: 0.03em; transition: all 0.3s;
+      box-shadow: 0 8px 30px rgba(255,77,109,0.3);
+      position: relative; overflow: hidden;
+    }
+    .analyze-btn::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, #fff2, transparent);
+      opacity: 0; transition: opacity 0.3s;
+    }
+    .analyze-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(255,77,109,0.45); }
+    .analyze-btn:hover::after { opacity: 1; }
+    .analyze-btn:active { transform: translateY(0); }
+    .analyze-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    /* ── Loader ── */
+    .loader { display: none; text-align: center; padding: 40px 0; }
+    .loader.show { display: block; }
+    .loader-dots { display: flex; gap: 8px; justify-content: center; margin-bottom: 16px; }
+    .loader-dots span {
+      width: 12px; height: 12px; border-radius: 50%;
+      background: var(--accent1); animation: bounce 1.4s infinite ease-in-out;
+    }
+    .loader-dots span:nth-child(2) { animation-delay: 0.2s; background: var(--accent2); }
+    .loader-dots span:nth-child(3) { animation-delay: 0.4s; background: var(--accent3); }
+    .loader p { color: var(--muted); font-style: italic; font-size: 0.92rem; }
+
+    /* ── Results section ── */
+    #results { display: none; }
+    #results.show { display: block; }
+
+    /* ── Score card ── */
+    .score-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 20px; padding: 32px;
+      margin-bottom: 24px; text-align: center;
+      position: relative; overflow: hidden;
+      animation: fadeUp 0.5s ease both;
+    }
+    .score-card::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 50% 0%, rgba(255,77,109,0.12), transparent 70%);
+      pointer-events: none;
+    }
+    .score-label {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.8rem; text-transform: uppercase;
+      letter-spacing: 0.15em; color: var(--muted); margin-bottom: 12px;
+    }
+    .score-ring-wrap { display: inline-block; position: relative; margin: 16px 0; }
+    .score-ring {
+      width: 140px; height: 140px; transform: rotate(-90deg);
+    }
+    .score-ring circle {
+      fill: none; stroke-width: 10; stroke-linecap: round;
+    }
+    .score-ring .track { stroke: var(--border); }
+    .score-ring .progress {
+      stroke: url(#scoreGrad);
+      stroke-dasharray: 390;
+      stroke-dashoffset: 390;
+      transition: stroke-dashoffset 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .score-number {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      font-family: 'Syne', sans-serif;
+      font-size: 2.4rem; font-weight: 800; color: var(--text);
+    }
+    .score-number small { font-size: 1rem; color: var(--muted); }
+    .score-verdict {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.5rem; font-weight: 700; margin-top: 8px;
+    }
+    .score-subtitle { color: var(--muted); font-size: 0.9rem; margin-top: 6px; }
+
+    /* ── Roast box ── */
+    .roast-box {
+      background: linear-gradient(135deg, rgba(255,77,109,0.1), rgba(255,154,60,0.08));
+      border: 1.5px solid rgba(255,77,109,0.25);
+      border-radius: 20px; padding: 28px; margin-bottom: 24px;
+      animation: fadeUp 0.5s 0.1s ease both;
+    }
+    .roast-header {
+      display: flex; align-items: center; gap: 10px;
+      font-family: 'Syne', sans-serif; font-size: 1.1rem;
+      font-weight: 700; margin-bottom: 16px;
+    }
+    .roast-line {
+      font-size: 1rem; line-height: 1.7; color: #ffd0d8;
+      margin-bottom: 10px; padding-left: 14px;
+      border-left: 3px solid var(--accent1);
+    }
+    .roast-line:last-child { margin-bottom: 0; }
+
+    /* ── Metrics grid ── */
+    .metrics-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 14px; margin-bottom: 24px;
+    }
+    .metric-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 18px 16px; text-align: center;
+      animation: fadeUp 0.5s ease both;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .metric-card:hover { border-color: var(--accent1); transform: translateY(-3px); }
+    .metric-icon { font-size: 1.6rem; margin-bottom: 8px; }
+    .metric-name { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; }
+    .metric-val { font-family: 'Syne', sans-serif; font-size: 1.3rem; font-weight: 700; }
+    .metric-val.good { color: var(--accent4); }
+    .metric-val.warn { color: var(--accent2); }
+    .metric-val.bad { color: var(--accent1); }
+
+    /* ── Suggestions ── */
+    .suggestions-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 20px; padding: 28px; margin-bottom: 24px;
+      animation: fadeUp 0.5s 0.2s ease both;
+    }
+    .suggestion-item {
+      display: flex; gap: 14px; padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .suggestion-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .sug-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; flex-shrink: 0; margin-top: 2px;
+    }
+    .sug-icon.fix { background: rgba(255,77,109,0.15); }
+    .sug-icon.improve { background: rgba(255,154,60,0.15); }
+    .sug-icon.good { background: rgba(6,214,160,0.15); }
+    .sug-title { font-weight: 600; font-size: 0.95rem; margin-bottom: 4px; }
+    .sug-desc { font-size: 0.85rem; color: var(--muted); line-height: 1.6; }
+
+    /* ── Keywords found ── */
+    .keywords-wrap {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 20px; padding: 28px; margin-bottom: 24px;
+      animation: fadeUp 0.5s 0.25s ease both;
+    }
+    .tag-cloud { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .tag {
+      padding: 5px 12px; border-radius: 50px; font-size: 0.8rem; font-weight: 600;
+      border: 1px solid;
+    }
+    .tag.found { background: rgba(6,214,160,0.1); border-color: rgba(6,214,160,0.3); color: var(--accent4); }
+    .tag.missing { background: rgba(255,77,109,0.08); border-color: rgba(255,77,109,0.2); color: #ff8099; }
+
+    /* ── History ── */
+    .history-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 20px; padding: 28px;
+      animation: fadeUp 0.5s 0.1s ease both;
+    }
+    .history-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 0; border-bottom: 1px solid var(--border);
+      gap: 16px;
+    }
+    .history-item:last-child { border-bottom: none; }
+    .hist-info { flex: 1; }
+    .hist-date { font-size: 0.78rem; color: var(--muted); margin-bottom: 2px; }
+    .hist-snippet { font-size: 0.9rem; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 300px; }
+    .hist-score {
+      font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.1rem;
+      padding: 4px 14px; border-radius: 50px; flex-shrink: 0;
+    }
+    .hist-score.s-good { background: rgba(6,214,160,0.15); color: var(--accent4); }
+    .hist-score.s-warn { background: rgba(255,154,60,0.15); color: var(--accent2); }
+    .hist-score.s-bad { background: rgba(255,77,109,0.15); color: var(--accent1); }
+    .hist-load-btn {
+      background: none; border: 1px solid var(--border); color: var(--muted);
+      padding: 5px 12px; border-radius: 8px; font-size: 0.78rem; cursor: pointer;
+      transition: all 0.2s; font-family: 'DM Sans', sans-serif;
+    }
+    .hist-load-btn:hover { border-color: var(--accent2); color: var(--accent2); }
+    .empty-history { text-align: center; color: var(--muted); padding: 24px 0; font-size: 0.9rem; }
+
+    /* ── Reset btn ── */
+    .reset-btn {
+      display: block; margin: 0 auto; padding: 12px 30px;
+      background: transparent; border: 1.5px solid var(--border);
+      border-radius: 12px; color: var(--muted); font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: all 0.2s;
+    }
+    .reset-btn:hover { border-color: var(--accent1); color: var(--accent1); }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center; padding: 32px; color: var(--muted);
+      font-size: 0.82rem; border-top: 1px solid var(--border);
+      position: relative; z-index: 1;
+    }
+    footer a { color: var(--accent2); text-decoration: none; }
+
+    /* ── Animations ── */
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-10px); }
+    }
+    @keyframes bounce {
+      0%, 80%, 100% { transform: scale(0); opacity: 0.3; }
+      40%            { transform: scale(1);   opacity: 1;   }
+    }
+    @keyframes shimmer {
+      0%   { background-position: -200% center; }
+      100% { background-position:  200% center; }
+    }
+
+    /* ── Progress bars ── */
+    .progress-wrap { margin-top: 14px; }
+    .progress-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+    .progress-label { font-size: 0.82rem; color: var(--muted); width: 120px; flex-shrink: 0; }
+    .progress-bar-bg { flex: 1; height: 6px; background: var(--border); border-radius: 50px; overflow: hidden; }
+    .progress-bar-fill { height: 100%; border-radius: 50px; transition: width 1.2s cubic-bezier(0.4,0,0.2,1); width: 0; }
+    .progress-pct { font-size: 0.82rem; font-weight: 600; width: 36px; text-align: right; }
+
+    /* ── Share strip ── */
+    .share-strip {
+      display: flex; gap: 10px; margin-top: 20px; justify-content: center;
+    }
+    .share-btn {
+      padding: 10px 20px; border-radius: 10px; border: 1.5px solid var(--border);
+      background: none; color: var(--muted); font-family: 'DM Sans', sans-serif;
+      font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.2s;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .share-btn:hover { border-color: var(--accent2); color: var(--accent2); background: rgba(255,154,60,0.06); }
+    #copy-toast {
+      position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(100px);
+      background: var(--accent4); color: #000; padding: 10px 24px;
+      border-radius: 50px; font-weight: 600; font-size: 0.88rem;
+      transition: transform 0.4s cubic-bezier(0.4,0,0.2,1);
+      z-index: 999;
+    }
+    #copy-toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* ── Responsive ── */
+    @media (max-width: 600px) {
+      .wrapper { padding: 0 12px 48px; }
+      .card { padding: 18px 14px; }
+      .card-title { font-size: 0.78rem; }
+      header { padding: 36px 8px 24px; }
+      header p { font-size: 0.92rem; }
+      .badge { font-size: 0.68rem; padding: 5px 12px; letter-spacing: 0.04em; }
+      .metrics-grid { grid-template-columns: 1fr 1fr; }
+      .hist-snippet { max-width: 120px; }
+      .tab-btn { font-size: 0.82rem; padding: 9px 10px; }
+      .roast-line { font-size: 0.88rem; padding-left: 10px; }
+      .score-ring { width: 120px; height: 120px; }
+      .score-number { font-size: 2rem; }
+      .score-verdict { font-size: 1.2rem; }
+      .share-strip { flex-wrap: wrap; gap: 8px; }
+      .share-btn { font-size: 0.78rem; padding: 8px 14px; }
+      .progress-label { width: 90px; font-size: 0.75rem; }
+      .suggestions-card, .keywords-wrap, .roast-box, .history-card { padding: 18px 14px; }
+      .roast-header { font-size: 0.95rem; }
+      .sug-title { font-size: 0.88rem; }
+      .sug-desc { font-size: 0.8rem; }
+      .analyze-btn { font-size: 1rem; padding: 16px; }
+      footer { padding: 24px 14px; font-size: 0.78rem; }
+    }
+
+    @media (max-width: 380px) {
+      header h1 { font-size: 1.6rem; }
+      .metrics-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+      .metric-val { font-size: 1rem; }
+      .history-item { flex-wrap: wrap; gap: 8px; }
+      .hist-snippet { max-width: 100%; white-space: normal; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Background -->
+<div class="bg-blobs">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+</div>
+
+<!-- SVG gradient for score ring -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%"   stop-color="#ff4d6d"/>
+      <stop offset="100%" stop-color="#ff9a3c"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<div class="wrapper">
+
+  <!-- Header -->
+  <header>
+    <div class="badge">🔥 AI-Powered Resume Analyzer</div>
+    <h1>RoastMy<br/>Resume</h1>
+    <p>Tired of boring feedback? Let us <strong style="color:var(--accent1)">roast</strong> your resume — with love 😅 <br/>Get a score, brutal truths, and actually useful tips.</p>
+  </header>
+
+  <!-- Input Card -->
+  <div class="card" style="animation-delay:0.1s">
+    <div class="card-title"><span>📄</span> Paste or Upload Your Resume</div>
+
+    <div class="tab-group">
+      <button class="tab-btn active" id="tab-paste" onclick="switchTab('paste')">✏️ Paste Text</button>
+      <button class="tab-btn" id="tab-upload" onclick="switchTab('upload')">📁 Upload File</button>
+    </div>
+
+    <!-- Paste panel -->
+    <div id="panel-paste">
+      <textarea class="resume-textarea" id="resume-text" placeholder="Paste your resume text here… name, skills, experience, education, everything!"></textarea>
+    </div>
+
+    <!-- Upload panel -->
+    <div id="panel-upload" style="display:none">
+      <div class="upload-zone" id="upload-zone" onclick="document.getElementById('file-input').click()">
+        <div class="upload-icon">📂</div>
+        <p><strong>Click to upload</strong> or drag & drop</p>
+        <p style="margin-top:6px">Supports .txt files (plain text resume)</p>
+        <input type="file" id="file-input" accept=".txt" />
+        <div id="file-name"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Analyze -->
+  <button class="analyze-btn" id="analyze-btn" onclick="analyzeResume()">
+    🔥 Roast My Resume!
+  </button>
+
+  <!-- Loader -->
+  <div class="loader" id="loader">
+    <div class="loader-dots"><span></span><span></span><span></span></div>
+    <p id="loader-msg">Reading your masterpiece... 🤓</p>
+  </div>
+
+  <!-- Results -->
+  <div id="results">
+
+    <!-- Score -->
+    <div class="score-card" id="score-card">
+      <div class="score-label">Resume Score</div>
+      <div class="score-ring-wrap">
+        <svg class="score-ring" viewBox="0 0 140 140">
+          <circle class="track" cx="70" cy="70" r="62"/>
+          <circle class="progress" id="score-ring-prog" cx="70" cy="70" r="62"/>
+        </svg>
+        <div class="score-number" id="score-num">0<small>/100</small></div>
+      </div>
+      <div class="score-verdict" id="score-verdict"></div>
+      <div class="score-subtitle" id="score-subtitle"></div>
+      <div class="share-strip">
+        <button class="share-btn" onclick="copyResults()">📋 Copy Report</button>
+        <button class="share-btn" onclick="downloadReport()">⬇️ Download</button>
+      </div>
+    </div>
+
+    <!-- Roast messages -->
+    <div class="roast-box" id="roast-box">
+      <div class="roast-header">🔥 The Roast Session</div>
+      <div id="roast-lines"></div>
+    </div>
+
+    <!-- Metrics grid -->
+    <div class="metrics-grid" id="metrics-grid"></div>
+
+    <!-- Progress bars -->
+    <div class="card" style="animation-delay:0.15s">
+      <div class="card-title"><span>📊</span> Section Breakdown</div>
+      <div class="progress-wrap" id="progress-wrap"></div>
+    </div>
+
+    <!-- Keywords -->
+    <div class="keywords-wrap">
+      <div class="card-title"><span>🏷️</span> Tech Keywords Detected vs Missing</div>
+      <div class="tag-cloud" id="tag-cloud"></div>
+    </div>
+
+    <!-- Suggestions -->
+    <div class="suggestions-card" id="suggestions-card">
+      <div class="card-title"><span>💡</span> What To Fix (For Real Though)</div>
+      <div id="suggestions-list"></div>
+    </div>
+
+    <button class="reset-btn" onclick="resetAnalysis()">↩️ Analyze Another Resume</button>
+  </div>
+
+  <!-- History -->
+  <div class="history-card" style="margin-top: 24px;">
+    <div class="card-title"><span>📜</span> Past Roasts (Saved Locally)</div>
+    <div id="history-list"></div>
+  </div>
+
+</div><!-- /wrapper -->
+
+<footer>
+  Built with ❤️ + HTML/CSS/JS · No backend, no tracking · Data stays in your browser 🔒<br/>
+  <span style="opacity:0.5; font-size:0.78rem">RoastMyResume v1.0 – Portfolio Project</span>
+</footer>
+
+<div id="copy-toast">✅ Copied to clipboard!</div>
+
+<script>
+// ══════════════════════════════════════════════
+//  TAB SWITCHING
+// ══════════════════════════════════════════════
+function switchTab(tab) {
+  document.getElementById('panel-paste').style.display   = tab === 'paste'  ? 'block' : 'none';
+  document.getElementById('panel-upload').style.display  = tab === 'upload' ? 'block' : 'none';
+  document.getElementById('tab-paste').classList.toggle('active',  tab === 'paste');
+  document.getElementById('tab-upload').classList.toggle('active', tab === 'upload');
+}
+
+// ── File upload ──
+const fileInput  = document.getElementById('file-input');
+const uploadZone = document.getElementById('upload-zone');
+
+fileInput.addEventListener('change', e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    document.getElementById('resume-text').value = ev.target.result;
+    document.getElementById('file-name').textContent = '✅ ' + f.name;
+    document.getElementById('file-name').style.display = 'block';
+    switchTab('paste'); // show text for review
+  };
+  reader.readAsText(f);
+});
+
+uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('drag-over'); });
+uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('drag-over'));
+uploadZone.addEventListener('drop', e => {
+  e.preventDefault(); uploadZone.classList.remove('drag-over');
+  const f = e.dataTransfer.files[0];
+  if (f && f.name.endsWith('.txt')) { fileInput.files = e.dataTransfer.files; fileInput.dispatchEvent(new Event('change')); }
+});
+
+// ══════════════════════════════════════════════
+//  KEYWORD BANK
+// ══════════════════════════════════════════════
+const TECH_KEYWORDS = [
+  'html','css','javascript','js','react','vue','angular','nodejs','node.js',
+  'python','java','c++','c#','sql','mongodb','mysql','postgresql','firebase',
+  'git','github','api','rest','json','bootstrap','tailwind','typescript','php',
+  'aws','docker','linux','jquery','express','django','flask','redux','graphql',
+  'figma','photoshop','excel','powerpoint','communication','teamwork','leadership',
+  'problem solving','agile','scrum','responsive','seo','wordpress','next.js'
+];
+
+// ══════════════════════════════════════════════
+//  ROAST MESSAGES (per score range)
+// ══════════════════════════════════════════════
+const ROASTS = {
+  low: [
+    "Bhai, ye resume hai ya grocery list? 🛒",
+    "HR ne isko dekha hoga aur straight 'Ctrl+W' maara hoga. 😭",
+    "This resume has more gaps than your WiFi connection. 📡",
+    "Even ChatGPT can't fix this in one prompt. Just saying. 💀",
+    "If this was a project, it would still be in the 'planning' phase. 📋",
+    "Internship mila toh teri luck hai, resume ki nahi. 😂"
+  ],
+  mid: [
+    "Okay it's not trash... but it's not a vibe either. 😐",
+    "You wrote 'quick learner' – every fresher says that, bro. 🙄",
+    "This resume is like a 5/10 momo – edible but forgettable. 🥟",
+    "HR will read this and say 'we'll get back to you' and never will. 📞",
+    "Skills section looks like you copy-pasted from a random blog. 😅",
+    "You have potential but this resume is hiding it like a pro. 🙈"
+  ],
+  high: [
+    "Arre actually not bad! Who helped you? 🤔",
+    "Decent resume. Now go build 2 more projects and thank me later. 💪",
+    "Good structure! But 'passionate about technology' is giving boomer energy. ✨",
+    "Almost recruiter-ready. Clean it up 10% more and you're good. 🎯",
+    "Solid! Your LinkedIn better match this energy though. 🔗",
+    "This could actually get you an interview. Proud of you bestie. 🥹"
+  ]
+};
+
+// ══════════════════════════════════════════════
+//  ANALYSIS ENGINE
+// ══════════════════════════════════════════════
+function analyzeText(text) {
+  const t   = text.toLowerCase();
+  const words = t.split(/\s+/).filter(Boolean);
+  const wc  = words.length;
+
+  // ── Section detection ──
+  const hasContact  = /\b(email|phone|linkedin|github|portfolio|@|gmail|contact)\b/.test(t);
+  const hasEducation = /\b(education|degree|b\.?tech|bca|bsc|mba|12th|10th|college|university|school|cgpa|gpa|grade)\b/.test(t);
+  const hasSkills   = /\b(skills|technologies|tech stack|proficient|expertise|tools)\b/.test(t);
+  const hasExp      = /\b(experience|internship|intern|worked|project|job|role|position|company|freelance)\b/.test(t);
+  const hasProjects  = /\b(project|built|developed|created|designed|implemented|github|demo|live)\b/.test(t);
+  const hasSummary   = /\b(summary|objective|about|profile|overview)\b/.test(t);
+  const hasAchiev    = /\b(achievement|award|certificate|certification|winner|hackathon|competition|rank|honor)\b/.test(t);
+  const hasLinks     = /https?:\/\/|linkedin\.com|github\.com/.test(t);
+
+  // ── Keyword detection ──
+  const foundKw   = TECH_KEYWORDS.filter(k => t.includes(k));
+  const missingKw = TECH_KEYWORDS.filter(k => !t.includes(k)).slice(0, 12);
+
+  // ── Weak phrases ──
+  const weakPhrases = ['passionate','hardworking','team player','quick learner',
+    'good communication','self-motivated','detail-oriented','results-driven',
+    'go-getter','synergy','leverage','out of the box'];
+  const weakFound = weakPhrases.filter(p => t.includes(p));
+
+  // ── Scoring ──
+  let score = 0;
+  const metrics = {};
+
+  // Word count (0-15pts)
+  if (wc >= 300)       { score += 15; metrics.wc = { val: '✅ Good', cls: 'good' }; }
+  else if (wc >= 150)  { score += 8;  metrics.wc = { val: '⚠️ Short', cls: 'warn' }; }
+  else                 { score += 0;  metrics.wc = { val: '❌ Too short', cls: 'bad' }; }
+
+  // Sections (30pts)
+  const sectionScore = [hasContact,hasEducation,hasSkills,hasExp,hasProjects].filter(Boolean).length * 6;
+  score += sectionScore;
+
+  // Keywords (0-20pts)
+  const kwScore = Math.min(20, Math.floor(foundKw.length * 1.5));
+  score += kwScore;
+  metrics.keywords = { val: foundKw.length + ' found', cls: foundKw.length >= 8 ? 'good' : foundKw.length >= 4 ? 'warn' : 'bad' };
+
+  // Links (0-10pts)
+  if (hasLinks) { score += 10; metrics.links = { val: '✅ Present', cls: 'good' }; }
+  else          { metrics.links = { val: '❌ Missing', cls: 'bad' }; }
+
+  // Summary / Objective (5pts)
+  if (hasSummary) score += 5;
+
+  // Achievements (5pts)
+  if (hasAchiev) score += 5;
+
+  // Penalty: weak phrases (up to -15pts)
+  const penalty = Math.min(15, weakFound.length * 3);
+  score = Math.max(0, score - penalty);
+  metrics.cliches = { val: weakFound.length === 0 ? '✅ Clean' : weakFound.length + ' clichés', cls: weakFound.length === 0 ? 'good' : weakFound.length <= 2 ? 'warn' : 'bad' };
+
+  score = Math.min(100, Math.round(score));
+
+  // ── Section scores for bar chart ──
+  const sections = [
+    { label: 'Contact Info',    pct: hasContact   ? 100 : 0,  color: '#06d6a0' },
+    { label: 'Education',       pct: hasEducation ? 100 : 0,  color: '#7c3aed' },
+    { label: 'Skills',          pct: hasSkills    ? 100 : 0,  color: '#ff9a3c' },
+    { label: 'Experience / Projects', pct: (hasExp||hasProjects) ? (hasExp&&hasProjects ? 100 : 60) : 0, color: '#ff4d6d' },
+    { label: 'Achievements',    pct: hasAchiev    ? 100 : 0,  color: '#3bc9db' },
+    { label: 'Links (GitHub/LinkedIn)', pct: hasLinks ? 100 : 0, color: '#94d82d' }
+  ];
+
+  // ── Suggestions ──
+  const suggestions = [];
+  if (!hasContact)   suggestions.push({ type:'fix',     icon:'📧', title:'Add Contact Info', desc:'Email, phone, LinkedIn URL — bare minimum hai yaar.' });
+  if (!hasProjects)  suggestions.push({ type:'fix',     icon:'🛠️', title:'Add Projects Section', desc:'Freshers ke liye projects > experience. 2-3 solid projects add karo with GitHub links.' });
+  if (!hasLinks)     suggestions.push({ type:'fix',     icon:'🔗', title:'Add GitHub / LinkedIn Links', desc:'Recruiter directly profile dekh sake toh conversion rate badh jaata hai.' });
+  if (!hasSkills)    suggestions.push({ type:'fix',     icon:'💻', title:'Dedicated Skills Section', desc:'HR pehle skills scan karta hai. Ek clean skills list must hai.' });
+  if (weakFound.length > 2) suggestions.push({ type:'improve', icon:'✍️', title:`Remove ${weakFound.length} Clichés`, desc:`"${weakFound.slice(0,2).join('", "')}" — these are red flags. Replace with numbers and actions.` });
+  if (wc < 200)      suggestions.push({ type:'improve', icon:'📝', title:'Resume is Too Short', desc:`${wc} words is not enough. Aim for 300-500 words minimum.` });
+  if (!hasSummary)   suggestions.push({ type:'improve', icon:'👤', title:'Add a Summary / Objective', desc:'2-3 line intro at the top — who you are, what you want, what you offer.' });
+  if (!hasAchiev)    suggestions.push({ type:'improve', icon:'🏆', title:'Add Achievements / Certifications', desc:'Hackathon, certification, college achievement — kuch bhi. Differentiate yourself!' });
+  if (foundKw.length < 5) suggestions.push({ type:'improve', icon:'🔍', title:'Add More Tech Keywords', desc:'ATS (Applicant Tracking System) keyword match karta hai. More relevant skills = more visibility.' });
+  if (hasContact && hasProjects && hasLinks && score >= 70) suggestions.push({ type:'good', icon:'✅', title:'Good Structure!', desc:'Resume ka structure solid hai. Focus on impact statements — use numbers where possible.' });
+
+  return { score, metrics, sections, foundKw, missingKw, weakFound, suggestions, wc, hasProjects, hasLinks };
+}
+
+// ══════════════════════════════════════════════
+//  MAIN ANALYZE FUNCTION
+// ══════════════════════════════════════════════
+const loaderMsgs = [
+  "Judging your font choices... 🤨",
+  "Counting your clichés... 😏",
+  "Checking if 'Ms Office' is really a skill in 2025... 💀",
+  "Asking GitHub if it knows you... 👀",
+  "Calculating your cringe score... 😂"
+];
+
+function analyzeResume() {
+  const text = document.getElementById('resume-text').value.trim();
+  if (text.length < 30) {
+    alert('Bhai, kuch toh likha hota! Paste your resume text first. 😅');
+    return;
+  }
+
+  // Show loader
+  document.getElementById('results').classList.remove('show');
+  document.getElementById('loader').classList.add('show');
+  document.getElementById('analyze-btn').disabled = true;
+
+  let mi = 0;
+  const msgInterval = setInterval(() => {
+    document.getElementById('loader-msg').textContent = loaderMsgs[mi++ % loaderMsgs.length];
+  }, 800);
+
+  setTimeout(() => {
+    clearInterval(msgInterval);
+    document.getElementById('loader').classList.remove('show');
+    document.getElementById('analyze-btn').disabled = false;
+
+    const result = analyzeText(text);
+    renderResults(result, text);
+    saveToHistory(text, result.score);
+    loadHistory();
+  }, 2200);
+}
+
+// ══════════════════════════════════════════════
+//  RENDER RESULTS
+// ══════════════════════════════════════════════
+function renderResults(r, rawText) {
+  // Score ring
+  const circumference = 390;
+  const offset = circumference - (r.score / 100) * circumference;
+  const ring = document.getElementById('score-ring-prog');
+
+  // Verdict
+  let verdict, subtitle, roastSet;
+  if (r.score >= 75) {
+    verdict = '🔥 Legit Solid'; subtitle = "You might actually get a callback. Don't blow the interview now."; roastSet = ROASTS.high;
+  } else if (r.score >= 45) {
+    verdict = '😬 Needs Work'; subtitle = 'Average resume in a sea of average resumes. Time to level up.'; roastSet = ROASTS.mid;
+  } else {
+    verdict = '💀 Needs CPR'; subtitle = 'This resume needs emergency first aid. But hey, that\'s what we\'re here for!'; roastSet = ROASTS.low;
+  }
+
+  document.getElementById('score-verdict').textContent  = verdict;
+  document.getElementById('score-subtitle').textContent = subtitle;
+
+  // Animate score
+  let current = 0;
+  const numEl = document.getElementById('score-num');
+  const interval = setInterval(() => {
+    current += 2;
+    if (current >= r.score) { current = r.score; clearInterval(interval); }
+    numEl.innerHTML = current + '<small>/100</small>';
+  }, 30);
+
+  setTimeout(() => { ring.style.strokeDashoffset = offset; }, 100);
+
+  // Roast lines
+  const shuffled = roastSet.sort(() => Math.random() - 0.5).slice(0, 3);
+  document.getElementById('roast-lines').innerHTML = shuffled
+    .map(m => `<div class="roast-line">${m}</div>`).join('');
+
+  // Metrics
+  const metricDefs = [
+    { key: 'wc',       icon: '📝', name: 'Word Count',     val: r.wc + ' words',       cls: r.wc >= 300 ? 'good' : r.wc >= 150 ? 'warn' : 'bad' },
+    { key: 'keywords', icon: '🏷️', name: 'Keywords',       val: r.metrics.keywords.val, cls: r.metrics.keywords.cls },
+    { key: 'links',    icon: '🔗', name: 'Profile Links',   val: r.metrics.links.val,   cls: r.metrics.links.cls },
+    { key: 'cliches',  icon: '🙄', name: 'Clichés Found',  val: r.metrics.cliches.val, cls: r.metrics.cliches.cls },
+    { key: 'score',    icon: '⭐', name: 'Score',          val: r.score + '/100',       cls: r.score >= 70 ? 'good' : r.score >= 40 ? 'warn' : 'bad' },
+    { key: 'projects', icon: '🛠️', name: 'Projects',       val: r.hasProjects ? '✅ Yes' : '❌ Missing', cls: r.hasProjects ? 'good' : 'bad' }
+  ];
+  document.getElementById('metrics-grid').innerHTML = metricDefs.map(m => `
+    <div class="metric-card">
+      <div class="metric-icon">${m.icon}</div>
+      <div class="metric-name">${m.name}</div>
+      <div class="metric-val ${m.cls}">${m.val}</div>
+    </div>`).join('');
+
+  // Progress bars
+  document.getElementById('progress-wrap').innerHTML = r.sections.map(s => `
+    <div class="progress-row">
+      <div class="progress-label">${s.label}</div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" data-pct="${s.pct}" style="background:${s.color}; width:0%"></div>
+      </div>
+      <div class="progress-pct" style="color:${s.color}">${s.pct}%</div>
+    </div>`).join('');
+
+  // Animate bars
+  setTimeout(() => {
+    document.querySelectorAll('.progress-bar-fill').forEach(el => {
+      el.style.width = el.dataset.pct + '%';
+    });
+  }, 200);
+
+  // Keywords
+  const tagHTML = [
+    ...r.foundKw.slice(0, 10).map(k => `<span class="tag found">✅ ${k}</span>`),
+    ...r.missingKw.slice(0, 8).map(k => `<span class="tag missing">+ ${k}</span>`)
+  ].join('');
+  document.getElementById('tag-cloud').innerHTML = tagHTML || '<span style="color:var(--muted); font-size:0.85rem">No tech keywords detected — that\'s a yikes 💀</span>';
+
+  // Suggestions
+  document.getElementById('suggestions-list').innerHTML = r.suggestions.map(s => `
+    <div class="suggestion-item">
+      <div class="sug-icon ${s.type}">${s.icon}</div>
+      <div>
+        <div class="sug-title">${s.title}</div>
+        <div class="sug-desc">${s.desc}</div>
+      </div>
+    </div>`).join('');
+
+  // Show results
+  document.getElementById('results').classList.add('show');
+  document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ══════════════════════════════════════════════
+//  LOCALSTORAGE — HISTORY
+// ══════════════════════════════════════════════
+function saveToHistory(text, score) {
+  let history = JSON.parse(localStorage.getItem('rmr_history') || '[]');
+  history.unshift({
+    text: text.slice(0, 200),
+    score,
+    date: new Date().toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+  });
+  history = history.slice(0, 5); // keep last 5
+  localStorage.setItem('rmr_history', JSON.stringify(history));
+}
+
+function loadHistory() {
+  const history = JSON.parse(localStorage.getItem('rmr_history') || '[]');
+  const el = document.getElementById('history-list');
+  if (!history.length) {
+    el.innerHTML = '<div class="empty-history">No past roasts yet. Go analyze your first resume! 🔥</div>';
+    return;
+  }
+  el.innerHTML = history.map((h, i) => {
+    const cls = h.score >= 70 ? 's-good' : h.score >= 40 ? 's-warn' : 's-bad';
+    return `<div class="history-item">
+      <div class="hist-info">
+        <div class="hist-date">${h.date}</div>
+        <div class="hist-snippet">${h.text.replace(/\n/g,' ').slice(0,60)}…</div>
+      </div>
+      <span class="hist-score ${cls}">${h.score}</span>
+      <button class="hist-load-btn" onclick="loadFromHistory(${i})">Load</button>
+    </div>`;
+  }).join('');
+}
+
+function loadFromHistory(i) {
+  const history = JSON.parse(localStorage.getItem('rmr_history') || '[]');
+  if (!history[i]) return;
+  document.getElementById('resume-text').value = history[i].text;
+  switchTab('paste');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ══════════════════════════════════════════════
+//  SHARE / EXPORT
+// ══════════════════════════════════════════════
+function copyResults() {
+  const score   = document.getElementById('score-num').textContent.replace('<small>/100</small>','').trim() || '?';
+  const verdict = document.getElementById('score-verdict').textContent;
+  const roasts  = [...document.querySelectorAll('.roast-line')].map(el => '🔥 ' + el.textContent).join('\n');
+  const text = `🔥 RoastMyResume Report\n══════════════════\nScore: ${score}/100 — ${verdict}\n\n${roasts}\n\nAnalyzed at roastmyresume.app`;
+  navigator.clipboard.writeText(text).then(() => showToast());
+}
+
+function downloadReport() {
+  const score   = document.getElementById('score-num').textContent.replace('<small>/100</small>','').trim() || '?';
+  const verdict = document.getElementById('score-verdict').textContent;
+  const sugs    = [...document.querySelectorAll('.sug-title')].map((el,i) => `${i+1}. ${el.textContent}`).join('\n');
+  const roasts  = [...document.querySelectorAll('.roast-line')].map(el => '🔥 ' + el.textContent).join('\n');
+  const content = `ROASTMYRESUME – REPORT\n${'='.repeat(40)}\nDate: ${new Date().toLocaleString()}\nScore: ${score}/100\nVerdict: ${verdict}\n\nTHE ROAST:\n${roasts}\n\nSUGGESTIONS:\n${sugs}\n\n${'='.repeat(40)}\nGenerated by RoastMyResume`;
+  const blob = new Blob([content], { type: 'text/plain' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'resume-roast-report.txt'; a.click();
+}
+
+function showToast() {
+  const t = document.getElementById('copy-toast');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function resetAnalysis() {
+  document.getElementById('results').classList.remove('show');
+  document.getElementById('resume-text').value = '';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ══════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════
+loadHistory();
+</script>
+</body>
+</html>
